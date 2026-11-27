@@ -184,7 +184,8 @@ namespace GrimService.Controllers.Profiles
                     }
                 }
             }
-            if (hexNpTicket.Contains(hexToFind1) && hexNpTicket.StartsWith("4100000000"))
+            if (!verifiedRpcn && !pairedPrivate && ticket.VersionMajor >= 4 &&
+                ticket.ConsoleID?.Length == 16 && hexNpTicket.Contains(hexToFind1))
             {
                 platformName = "PS3";
                 isRPCN = false;
@@ -218,6 +219,9 @@ namespace GrimService.Controllers.Profiles
 
 
 
+
+            if (PlayerMacAddress is null && !verifiedRpcn && !pairedPrivate)
+                platformName = "PS3";
 
             bool bindTicketIdentity = verifiedRpcn || PlayerMacAddress == null;
             string authProvider = verifiedRpcn ? "rpcn" : PlayerMacAddress == null ? (pairedPrivate ? "private" : "psn") : null;
@@ -275,7 +279,6 @@ namespace GrimService.Controllers.Profiles
             var data2 = player.Data;
             if (PlayerMacAddress is null)
             {
-                if (!verifiedRpcn && !pairedPrivate) platformName = "PS3";
                 string LastGame = "GT5";
                 data2.LastGame = LastGame;
                 data2.Id = player.Data.Id;
